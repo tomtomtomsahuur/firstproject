@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traumflug | Startmenü</title>
+<style>
+:root{color-scheme:dark;--ink:#120f2c;--panel:#21183d;--text:#fff1fb;--soft:#e2c8f6;--accent:#ffd2e9;--edge:#af84e0;--shadow:#654794}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1rem;background:var(--ink);color:var(--text);font:1rem/1.55 ui-monospace,Consolas,monospace}main{width:min(100%,40rem);position:relative;border:3px solid var(--edge);box-shadow:6px 6px 0 var(--shadow);background:var(--panel);text-align:center;overflow:hidden}section{padding:1.5rem clamp(1rem,5vw,3.5rem) 2rem}.hero{position:relative;height:clamp(8rem,34vw,13rem);display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#1b1640;border-bottom:3px solid var(--edge)}.moon{position:absolute;width:8rem;height:8rem;right:10%;top:1.3rem;background:#7a60a5;clip-path:polygon(25% 0,75% 0,75% 8%,90% 8%,90% 23%,100% 23%,100% 77%,90% 77%,90% 92%,75% 92%,75% 100%,25% 100%,25% 92%,10% 92%,10% 77%,0 77%,0 23%,10% 23%,10% 8%,25% 8%);opacity:.65}.star{position:absolute;left:var(--x);top:var(--y);width:var(--s,4px);aspect-ratio:1;background:var(--c,#e9cbff);box-shadow:0 0 9px var(--c,#e9cbff);animation:twinkle 4s ease-in-out infinite alternate;animation-delay:var(--delay,0s)}.ship{z-index:1;width:clamp(6rem,26vw,10rem);height:auto;filter:drop-shadow(4px 6px 0 #130c2c);animation:drift 3s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-8px)}}@keyframes twinkle{to{opacity:.35}}body.still .ship,body.still .star{animation:none}@media(prefers-reduced-motion:reduce){.ship,.star{animation:none}}
+.kicker{text-transform:uppercase;letter-spacing:.24em;color:var(--soft);font-size:.73rem;margin:0 0 .3rem}h1,h2{line-height:1.12;margin:.25rem 0 .8rem}h1{font-size:clamp(1.8rem,9vw,4.3rem);text-transform:uppercase;letter-spacing:.055em;text-shadow:3px 3px 0 var(--shadow)}h2{font-size:clamp(1.4rem,5vw,2.2rem)}p{margin:.5rem 0 1.2rem}.muted{color:var(--soft)}.actions{display:grid;gap:.75rem;max-width:20rem;margin:1.25rem auto 0}button{font:inherit;font-weight:bold;min-height:46px;padding:.55rem .9rem;color:var(--text);background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--shadow);cursor:pointer}button.primary{background:var(--accent);color:#24143a;border-color:var(--accent)}button:hover{transform:translateY(-2px)}button:active{transform:translate(2px,2px);box-shadow:none}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:4px}.setting{display:flex;gap:.75rem;align-items:center;text-align:left;max-width:20rem;margin:1rem auto;min-height:44px}input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none;accent-color:var(--accent)}body.contrast{--ink:#080611;--panel:#14101f;--text:#fff;--soft:#fff;--accent:#fff08c;--edge:#fff;--shadow:#816bae}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="hero" aria-hidden="true">
+<div class="moon"></div>
+<i class="star" style="--x:8%;--y:24%;--s:6px"></i><i class="star" style="--x:18%;--y:68%;--delay:-1s"></i><i class="star" style="--x:28%;--y:28%;--c:#ffa8d8"></i><i class="star" style="--x:35%;--y:79%;--delay:-2s"></i><i class="star" style="--x:53%;--y:14%;--s:5px;--delay:-1s"></i><i class="star" style="--x:64%;--y:72%;--c:#a8dcff"></i><i class="star" style="--x:79%;--y:32%;--s:6px;--delay:-2s"></i><i class="star" style="--x:91%;--y:70%;--c:#ffa8d8"></i><i class="star" style="--x:94%;--y:15%;--delay:-1s"></i>
+<svg class="ship" viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://<scrubbed-url-domain>/2000/svg">
+<path fill="#241736" d="M10 0h4v2h2v4h2v4h2v3h2v6h-6v2h-2v3h-4v-3H8v-2H2v-6h2v-3h2V6h2V2h2z"/>
+<path fill="#a787df" d="M8 9h8v2h2v3h2v3h-5v2H9v-2H4v-3h2v-3h2z"/>
+<path fill="#fff0fc" d="M11 2h2v2h2v4h1v5h-2v4h-4v-4H8V8h1V4h2z"/>
+<path fill="#74d2f3" d="M11 6h2v2h1v3h-4V8h1z"/>
+<path fill="#f69ad5" d="M5 14h3v2H5zm11 0h3v2h-3zm-6 5h4v2h-1v2h-2v-2h-1z"/>
+<path fill="#fff1a9" d="M11 19h2v2h-2z"/>
+</svg>
+</div>
+<section id="menu" aria-labelledby="title">
+<p class="kicker">Ein Spiel zwischen den Träumen</p>
+<h1 id="title">Traumflug</h1>
+<p class="muted">Flieg von Traum zu Traum, bevor der Albtraum sie verschluckt.</p>
+<div class="actions"><button class="primary" type="button" id="start">Start</button><button type="button" id="settingsButton">Einstellungen</button></div>
+</section>
+<section id="settings" aria-labelledby="settingsTitle" hidden>
+<h2 id="settingsTitle" tabindex="-1">Einstellungen</h2>
+<label class="setting"><input type="checkbox" id="motion"> Animationen reduzieren</label>
+<label class="setting"><input type="checkbox" id="contrast"> Hohen Kontrast aktivieren</label>
+<div class="actions"><button type="button" id="settingsBack">Zurück zum Menü</button></div>
+</section>
+<section id="mission" aria-labelledby="missionTitle" hidden>
+<p class="kicker">Kapitel 01</p>
+<h2 id="missionTitle" tabindex="-1">Der erste Traum</h2>
+<p class="muted">Ein fernes Licht flackert zwischen den Sternen. Dein Schiff nimmt Kurs darauf.</p>
+<p>Das ist die Vorschau. Das erste spielbare Level ist noch nicht eingebaut.</p>
+<div class="actions"><button type="button" id="missionBack">Zurück zum Menü</button></div>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const screens = ['menu', 'settings', 'mission'].map(byId);
+let active = 'menu';
+function show(id, focusId) {
+  for (const screen of screens) screen.hidden = screen.id !== id;
+  active = id;
+  byId(focusId).focus();
+}
+function back() { show('menu', active === 'settings' ? 'settingsButton' : 'start'); }
+byId('start').addEventListener('click', () => show('mission', 'missionTitle'));
+byId('settingsButton').addEventListener('click', () => show('settings', 'settingsTitle'));
+byId('settingsBack').addEventListener('click', back);
+byId('missionBack').addEventListener('click', back);
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && active !== 'menu') back(); });
+for (const [id, className] of [['motion', 'still'], ['contrast', 'contrast']]) {
+  const input = byId(id);
+  const key = 'traumflug-' + id;
+  try { input.checked = localStorage.getItem(key) === '1'; } catch {}
+  const apply = () => document.body.classList.toggle(className, input.checked);
+  apply();
+  input.addEventListener('change', () => {
+    apply();
+    try { localStorage.setItem(key, input.checked ? '1' : '0'); } catch {}
+  });
+}
+</script>
+</body>
+</html>
