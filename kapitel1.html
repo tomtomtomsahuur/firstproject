@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traumflug | Kapitel 1</title>
+<style>
+:root{color-scheme:dark;--ink:#0e0b18;--panel:#171227;--line:#443458;--text:#fff2fc;--muted:#c7b8d8;--rose:#ffbddc;--mint:#9ae4dc}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:15px/1.45 ui-monospace,Consolas,monospace}main{max-width:920px;margin:0 auto;padding:clamp(.65rem,3vw,1.7rem)}header{display:flex;gap:.5rem 1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}h1,h2,p{margin:0}h1{font-size:clamp(1rem,3vw,1.45rem);letter-spacing:.07em}a{color:var(--mint)}button{font:inherit;font-weight:bold;padding:.55rem .9rem;color:var(--text);background:#251d39;border:1px solid #9974b8;cursor:pointer;min-height:42px}button.primary{background:var(--rose);color:#24132b;border-color:var(--rose)}button:focus-visible,a:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.frame{position:relative;border:2px solid var(--line);overflow:hidden;isolation:isolate;background:#151123}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:.5rem;background:#100b1c88}.card{max-width:32rem;padding:clamp(.65rem,3vw,1.4rem);border:1px solid #b38dcf;background:#181129f5;text-align:center}.card h2{font-size:clamp(1.1rem,4vw,2rem);line-height:1.12;margin:.3rem 0 .55rem}.card p{color:var(--muted);margin:.3rem 0}.row{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.tag{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint)!important}.bar{min-height:47px;display:flex;gap:.45rem 1rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}.bar button{margin-left:auto}.stats{font-weight:bold}.caption{color:var(--muted);font-size:.83rem;margin:.45rem 0}.note{font-size:.72rem;color:#ae9dbd;margin-top:1rem}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<header><h1>TRAUMFLUG / KAPITEL 01</h1><a href="index.html">Bisheriger Prototyp</a></header>
+<div class="frame">
+<canvas id="view" width="720" height="480" tabindex="0" aria-label="Flugfeld. WASD oder Pfeiltasten: bewegen. Leertaste: schießen. Escape: pausieren.">Canvas wird benötigt.</canvas>
+<div id="overlay" class="overlay"><div class="card"><p id="tag" class="tag">Eine Nacht in Leos Kopf</p><h2 id="title">Der Wolkengarten</h2><p id="summary">Ein Kapitelprototyp mit animiertem Einstieg.</p><div class="row"><button type="button" class="primary" id="primary">Start</button><button type="button" id="options">Einstellungen</button></div></div></div>
+</div>
+<div class="bar" id="hud" hidden><span class="stats" id="lives"></span><span class="stats" id="ammo"></span><span id="objective"></span><button type="button" id="pause">Pause</button></div>
+<div class="bar" id="introBar" hidden><button type="button" id="skip">Intro überspringen</button></div>
+<p class="caption" id="caption">WASD / Pfeile: bewegen · Leertaste: schießen · Esc: pausieren</p>
+<p class="note">Visual in this file was generated with Microsoft Copilot. (Schlafzimmermotiv)</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('view'),c=canvas.getContext('2d'),W=720,H=480;
+const image=new Image();
+image.src='data:image/webp;base64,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';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+const keys=new Set(),accepted=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
+let mode='menu',clock=0,scene=0,game=null,next=()=>{},low=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(localStorage.getItem('traumflug-kapitel-motion')!==null)low=localStorage.getItem('traumflug-kapitel-motion')==='1';}catch{}
+function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);}
+function poly(col,pts){c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
+function orb(x,y,size,col){c.fillStyle=col;c.beginPath();c.arc(x,y,size,0,Math.PI*2);c.fill();}
+function withAlpha(a,fn){c.save();c.globalAlpha*=a;fn();c.restore();}
+function ship(x,y,t=0){
+ c.save();c.translate(Math.round(x),Math.round(y));
+ poly('#1a122b',[[0,-24],[9,-10],[11,2],[22,13],[22,21],[8,18],[0,24],[-8,18],[-22,21],[-22,13],[-11,2],[-9,-10]]);
+ poly('#906498',[[-7,-3],[-20,14],[-19,18],[-7,14],[7,14],[19,18],[20,14],[7,-3]]);
+ poly('#e7c9e4',[[0,-22],[7,-9],[8,8],[5,16],[-5,16],[-8,8],[-7,-9]]);
+ poly('#bb789e',[[0,-22],[7,-9],[-7,-9]]);r(-3,-7,6,10,'#487fa1');r(-2,-6,4,3,'#b2f2e8');r(-2,5,4,7,'#f4dce7');r(-16,13,5,2,'#f1a1b9');r(11,13,5,2,'#f1a1b9');
+ poly('#e8a7cf',[[-4,17],[4,17],[2,26+Math.sin(t*24)*2],[0,29],[-2,25]]);r(-1,18,2,6,'#fff5ba');c.restore();
+}
+function room(t,zoom){
+ r(0,0,W,H,'#1b1534');
+ if(image.complete&&image.naturalWidth){
+  c.save();c.imageSmoothingEnabled=false;c.translate(333,105);c.scale(zoom,zoom);c.translate(-333,-105);c.drawImage(image,0,0,W,H);
+  if(!low&&t>0){c.save();c.beginPath();c.ellipse(235,362,72,27,0,0,Math.PI*2);c.clip();withAlpha(.35,()=>c.drawImage(image,0,Math.sin(t*2)*2,W,H));c.restore();}
+  if(!low)withAlpha(.12+.05*Math.sin(t*2),()=>orb(582,84,29,'#9cebe7'));c.restore();
+ }
+}
+function ruin(x,y,scale,mirror){
+ c.save();c.translate(x,y);c.scale(mirror?-scale:scale,scale);
+ poly('#161523',[[-89,-13],[-62,-35],[-11,-40],[39,-24],[77,-30],[95,-3],[58,24],[23,51],[-20,39],[-64,24]]);
+ poly('#24303a',[[-89,-13],[-62,-35],[-11,-40],[39,-24],[77,-30],[95,-3],[49,5],[6,15],[-61,6]]);
+ poly('#354b4d',[[-73,-18],[-50,-31],[-6,-33],[32,-19],[70,-23],[79,-9],[28,-3],[-28,2]]);
+ for(let i=0;i<36;i++){const px=(i*43)%145-73,py=(i*29)%29-23;r(px,py,3+i%6,1+i%3,i%3?'#314142':'#526468');}
+ const arch=[[-52,-19],[-52,-77],[-39,-94],[-20,-103],[0,-103],[20,-94],[35,-76],[35,-14],[21,-14],[21,-72],[9,-86],[-9,-90],[-25,-85],[-38,-71],[-38,-19]];
+ poly('#171f2c',arch);c.save();c.translate(-3,-3);poly('#53616a',arch);c.restore();
+ for(let i=0;i<8;i++){r(-54,-75+i*7,12,2,'#293542');r(21,-75+i*7,13,2,'#2d3d46');}
+ for(let i=0;i<8;i++){r(-45+i*3,-88+i%3*3,6,2,'#75837f');r(-52+i%3*3,-80+i*7,3,6,'#526d5d');}
+ poly('#19262d',[[51,-24],[56,-60],[49,-82],[52,-109],[59,-88],[65,-80],[72,-98],[74,-76],[65,-62],[67,-26]]);
+ r(39,-34,3,19,'#161a27');r(37,-34,7,6,'#d6a37d');r(38,-33,4,4,'#ffda9d');c.restore();
+}
+function garden(t,restored=false){
+ const move=low?0:t;r(0,0,W,H,restored?'#222343':'#171629');
+ withAlpha(.52,()=>{orb(565,108,72,'#3b3b5a');orb(565,108,58,restored?'#a0aaa0':'#58667c');orb(584,94,52,'#272b44');});
+ for(let i=0;i<96;i++){const x=(i*113+i*i*9)%W,y=(i*53+move*(3+i%6))%H;r(x,y,i%12===0?2:1,1,i%6===0?'#8dade0':'#44435e');}
+ for(let i=0;i<10;i++){
+  const x=(i*197+move*(i%2?9:5))%(W+360)-320,y=34+i*46;
+  withAlpha(.32,()=>poly(i%2?'#3e4563':'#4e385d',[[x,y],[x+60,y-8],[x+105,y-8],[x+122,y-19],[x+210,y-19],[x+251,y-8],[x+315,y],[x+252,y+8],[x+104,y+10]]));
+ }
+ ruin(60,177+(low?0:Math.sin(t*.8)*3),1.05,false);ruin(675,325,.98,true);ruin(104,430,.57,true);ruin(655,107,.48,false);
+ withAlpha(.19,()=>{r(0,383,W,12,'#535473');r(145,393,450,4,'#535473');});
+}
+function shadow(e,t){
+ const x=Math.round(e.x),y=Math.round(e.y);
+ poly('#21142f',[[x-29,y+8],[x-21,y-10],[x-12,y-17],[x+12,y-17],[x+21,y-10],[x+29,y+8],[x+22,y+3],[x+12,y+16],[x,y+10],[x-12,y+16],[x-22,y+3]]);
+ poly('#684567',[[x-24,y+4],[x-16,y-10],[x-8,y-15],[x+8,y-15],[x+18,y-8],[x+24,y+4],[x+12,y],[x,y+10],[x-12,y]]);
+ r(x-9,y-3,5,3,'#ffb6cf');r(x+4,y-3,5,3,'#ffb6cf');r(x-2,y+13,4,2,e.hp>1?'#bc7da8':'#734760');
+ if(!low)r(x-1,y+18+Math.sin(t*8+iPhase(e))*3,2,2,'#a26a91');
+}
+const iPhase=e=>e.phase;
+function renderGame(){
+ const g=game;garden(g.t,mode==='outro'||mode==='win');
+ for(const e of g.foes)shadow(e,g.t);
+ for(const v of g.foeShots){r(v.x-4,v.y-4,8,8,'#9d5379');r(v.x-2,v.y-2,4,4,'#ffd1db');}
+ for(const v of g.shots){r(v.x-2,v.y-7,4,14,'#8cf3da');r(v.x-1,v.y-6,2,7,'#f1fff0');}
+ for(const p of g.pickups){const y=p.y+(low?0:Math.sin(g.t*5)*3);poly('#8de7cb',[[p.x,y-11],[p.x+9,y],[p.x,y+11],[p.x-9,y]]);r(p.x-2,y-4,4,8,'#173b41');}
+ withAlpha(g.inv>0?.58:1,()=>ship(g.p.x,g.p.y,low?0:g.t));
+ if(mode==='outro'||mode==='win')withAlpha(.8*smooth(scene/1.7),()=>{const x=360,y=141;poly('#efd8a5',[[x,y-20],[x+15,y],[x,y+20],[x-15,y]]);r(x-2,y-8,4,16,'#fff4ca');});
+}
+function layout(){
+ const inPlay=mode==='play';$('hud').hidden=!(inPlay||mode==='pause');$('introBar').hidden=mode!=='intro';
+ $('overlay').hidden=['intro','play','outro'].includes(mode);
+ $('caption').textContent=inPlay?'WASD / Pfeile: bewegen · Leertaste: schießen · Esc: Pause · Grüne Kristalle geben Munition.':'WASD / Pfeile: bewegen · Leertaste: schießen · Esc: pausieren';
+}
+function card(tag,title,text,label,act,alt,altAct){
+ $('tag').textContent=tag;$('title').textContent=title;$('summary').textContent=text;
+ $('primary').textContent=label;next=act;$('options').hidden=!alt;$('options').textContent=alt||'';$('options').onclick=altAct||null;layout();$('primary').focus();
+}
+$('primary').addEventListener('click',()=>next());
+function menu(){mode='menu';keys.clear();card('Eine Nacht in Leos Kopf','Der Wolkengarten','Ein Kapitelprototyp mit animiertem Einstieg.','Start',intro,'Einstellungen',settings);}
+function settings(){mode='settings';card('Einstellungen','Bewegung','Reduziert Kamerafahrten und dekorative Bewegung. Die Steuerung bleibt gleich.',`Bewegung reduzieren: ${low?'an':'aus'}`,()=>{low=!low;try{localStorage.setItem('traumflug-kapitel-motion',low?'1':'0');}catch{}settings();},'Zurück',menu);}
+function intro(){mode='intro';scene=0;game=null;keys.clear();layout();$('skip').focus();}
+function spawnGame(){
+ game={t:0,p:{x:360,y:374},lives:3,ammo:12,inv:0,fire:0,resupply:0,foes:[],shots:[],foeShots:[],pickups:[{x:550,y:351}],spawned:0,nextSpawn:.8,kills:0};
+}
+function startPlay(){spawnGame();mode='play';scene=0;keys.clear();layout();updateHud();canvas.focus();}
+function updateHud(){const g=game;$('lives').textContent=`Leben ${g.lives} / 3`;$('ammo').textContent=`Munition ${g.ammo} / 16`;$('objective').textContent=`Schatten ${g.kills} / 6`+(g.ammo===0?' · Sammle einen Kristall!':'');}
+function pause(){if(mode!=='play')return;mode='pause';keys.clear();card('Kapitel 01','Pause','Dein Schiff wartet.','Weiterfliegen',resume,'Zum Menü',menu);}
+function resume(){mode='play';keys.clear();layout();canvas.focus();}
+function finish(win){mode=win?'win':'lost';keys.clear();card('Kapitel 01',win?'Der Garten erwacht':'Das Licht erlischt',win?'Der erste Traum ist gerettet.':'Versuch es erneut und sammle grüne Kristalle, bevor dir die Munition ausgeht.',win?'Kapitel wiederholen':'Ab Traum neu starten',win?intro:startPlay,'Zum Menü',menu);}
+function update(dt){
+ const g=game,p=g.p;g.t+=dt;g.inv=Math.max(0,g.inv-dt);g.fire-=dt;
+ const pressed=(a,b)=>keys.has(a)||keys.has(b),dx=+pressed('KeyD','ArrowRight')-+pressed('KeyA','ArrowLeft'),dy=+pressed('KeyS','ArrowDown')-+pressed('KeyW','ArrowUp'),n=Math.hypot(dx,dy)||1;
+ p.x=clamp(p.x+dx/n*245*dt,125,595);p.y=clamp(p.y+dy/n*245*dt,185,451);
+ if(keys.has('Space')&&g.fire<=0&&g.ammo>0){g.shots.push({x:p.x,y:p.y-20});g.ammo--;g.fire=.27;}
+ if(g.spawned<6&&g.t>=g.nextSpawn){const i=g.spawned++,home=[210,495,340,260,468,363][i];g.foes.push({x:home,home,y:-22,phase:i*1.4,hp:i<3?1:2,fire:2.4+i%2*.7,target:73+i%3*37});g.nextSpawn+=1.48;}
+ for(const e of g.foes){
+  e.y=Math.min(e.target,e.y+104*dt);e.x=e.home+Math.sin(g.t*1.55+e.phase)*33;e.fire-=dt;
+  if(e.fire<=0&&e.y>0){const a=Math.atan2(p.y-e.y,p.x-e.x);g.foeShots.push({x:e.x,y:e.y+12,vx:Math.cos(a)*140,vy:Math.sin(a)*140});e.fire=2.9;}
+ }
+ for(const shot of g.shots){shot.y-=525*dt;for(const e of g.foes){if(e.hp>0&&near(shot,e,22)){shot.dead=true;if(--e.hp===0){g.kills++;if(g.kills%2===0)g.pickups.push({x:e.x,y:Math.max(207,e.y+70)});}break;}}}
+ for(const v of g.foeShots){v.x+=v.vx*dt;v.y+=v.vy*dt;if(near(v,p,17)){v.dead=true;if(g.inv<=0){g.lives--;g.inv=1.25;}}}
+ g.foes=g.foes.filter(e=>e.hp>0);g.shots=g.shots.filter(v=>!v.dead&&v.y>-25);g.foeShots=g.foeShots.filter(v=>!v.dead&&v.y<H+20&&v.y>-20&&v.x>-20&&v.x<W+20);
+ for(const q of g.pickups)if(g.ammo<16&&near(q,p,25)){q.used=true;g.ammo=Math.min(16,g.ammo+5);}
+ g.pickups=g.pickups.filter(q=>!q.used);
+ g.resupply=g.ammo===0&&g.pickups.length===0?g.resupply+dt:0;
+ if(g.resupply>1.3){g.pickups.push({x:p.x<360?520:200,y:369});g.resupply=0;}
+ updateHud();
+ if(g.lives<=0){finish(false);return;}
+ if(g.kills===6){mode='outro';scene=0;g.foeShots=[];g.shots=[];keys.clear();layout();}
+}
+function drawIntro(){
+ const blend=smooth((scene-3.0)/2.35),move=low?0:smooth((scene-1.35)/3.6);
+ room(scene,1+move*.62);
+ if(blend>0)withAlpha(blend,()=>garden(scene-3));
+ if(scene>2.0&&scene<5.9){
+  const appear=smooth((scene-2)/.7),travel=smooth((scene-3.2)/2.1);
+  const x=330+(360-330)*travel,y=75+(374-75)*travel;
+  withAlpha(appear,()=>{if(!low){for(let i=0;i<16;i++){const a=i*2.4,dist=10+(i*11+scene*34)%96;r(x+Math.cos(a)*dist,y+Math.sin(a)*dist,2+i%2,2,i%3?'#dcd0ed':'#85d1c6');}}c.save();c.translate(x,y);const size=.45+travel*.55;c.scale(size,size);ship(0,0,low?0:scene);c.restore();});
+ }
+}
+function frame(now){
+ if(!c)return;
+ const dt=clock?clamp((now-clock)/1000,0,.04):0;clock=now;
+ if(mode==='intro'){scene+=dt;if(scene>=5.85)startPlay();}
+ if(mode==='play')update(dt);
+ if(mode==='outro'){scene+=dt;game.t+=dt;if(scene>=2.6)finish(true);}
+ if(mode==='menu'||mode==='settings')room(0,1);else if(mode==='intro')drawIntro();else if(game)renderGame();
+ requestAnimationFrame(frame);
+}
+$('skip').addEventListener('click',startPlay);$('pause').addEventListener('click',pause);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.repeat){if(mode==='play'){e.preventDefault();pause();}else if(mode==='pause'){e.preventDefault();resume();}return;}
+ if(mode==='play'&&e.target===canvas&&accepted.has(e.code)){e.preventDefault();keys.add(e.code);}
+});
+document.addEventListener('keyup',e=>keys.delete(e.code));canvas.addEventListener('blur',()=>keys.clear());window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+menu();if(c)requestAnimationFrame(frame);else $('summary').textContent='Dieser Browser unterstützt das Flugfeld nicht.';
+</script></body></html>
